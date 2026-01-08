@@ -877,7 +877,8 @@ const exportMobileHTML = (posts) => {
     };
     const config = labels[label];
     if (!config) return '';
-    return `<div style="font-size:13px;color:${config.color};margin-top:2px;display:flex;align-items:center;">${config.icon}${config.text}</div>`;
+    const className = label === 'parody' ? 'parody-tag' : '';
+    return `<div class="${className}" style="font-size:13px;color:${config.color};margin-top:2px;display:flex;align-items:center;">${config.icon}${config.text}</div>`;
   };
 
   const generatePost = (post, isQuote = false) => {
@@ -920,7 +921,7 @@ const exportMobileHTML = (posts) => {
           <div style="flex-shrink:0;">${avatarHtml}</div>
           <div style="flex:1;min-width:0;">
             <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;">
-              <span style="font-weight:700;font-size:${fontSize};color:#e7e9ea;">${post.displayName}</span>
+              <span class="display-name" style="font-weight:700;font-size:${fontSize};color:#e7e9ea;">${post.displayName}</span>
               ${generateVerificationBadge(post.verified)}
               <span style="color:#71767b;font-size:${fontSize};">@${post.username}</span>
               <span style="color:#71767b;">·</span>
@@ -998,6 +999,12 @@ const exportMobileHTML = (posts) => {
     </header>
     <!-- Posts -->
     ${postsHtml}
+    
+    <!-- End of Feed Button -->
+    <div style="padding: 15px; margin: 20px 16px 80px 16px;">
+      <button onclick="window.close()" style="width: 100%; padding: 15px; background-color: #1D9BF0; color: white; font-weight: bold; border: none; border-radius: 9999px; font-size: 16px; cursor: pointer;">End of Feed (Close Tab to Return to Survey)</button>
+    </div>
+
     <!-- Bottom Nav -->
     <div style="position:fixed;bottom:0;left:0;right:0;background:black;border-top:1px solid #2f3336;display:flex;justify-content:space-around;align-items:center;padding:12px 0;z-index:20;">
       ${svgs.homeFilled}
@@ -1014,6 +1021,17 @@ const exportMobileHTML = (posts) => {
       ${svgs.plus}
     </div>
   </div>
+  <script>
+    document.addEventListener('click', function(e) {
+      // Allow the close button to work
+      if (e.target.closest('button[onclick="window.close()"]')) return;
+      
+      // Prevent interactions on experimental elements
+      if (e.target.closest('a') || e.target.closest('article')) {
+        e.preventDefault();
+      }
+    }, { capture: true });
+  </script>
 </body>
 </html>`;
 
