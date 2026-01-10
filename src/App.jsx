@@ -26,6 +26,9 @@ import {
   Upload,
   FileJson,
   Smartphone,
+  Link2,
+  Loader2,
+  AlertCircle,
 } from 'lucide-react';
 
 /* ==========================================
@@ -187,7 +190,7 @@ const DefaultAvatar = ({ seed = '1' }) => (
    ========================================== */
 
 // Post Component
-const Post = ({ post, isQuote = false }) => {
+const Post = ({ post, isQuote = false, onEdit }) => {
   const {
     displayName,
     username,
@@ -205,8 +208,8 @@ const Post = ({ post, isQuote = false }) => {
   } = post;
 
   return (
-    <article className={`${isQuote ? '' : 'border-b border-x-border'} px-4 py-3 hover:bg-white/[0.03] transition-colors cursor-pointer`}>
-      <div className="flex gap-3">
+    <article className={`${isQuote ? '' : 'border-b border-x-border'} px-4 py-2.5 hover:bg-white/[0.03] transition-colors cursor-pointer`}>
+      <div className="flex gap-2.5">
         {/* Avatar */}
         <div className="flex-shrink-0">
           {avatar ? (
@@ -227,9 +230,17 @@ const Post = ({ post, isQuote = false }) => {
             </span>
             <VerificationBadge type={verified} />
             <span className={`text-x-gray ${isQuote ? 'text-[13px]' : 'text-[15px]'}`}>@{username}</span>
+            <span className="text-x-gray text-[15px]">·</span>
             <span className={`text-x-gray hover:underline ${isQuote ? 'text-[13px]' : 'text-[15px]'}`}>{timestamp}</span>
-            {!isQuote && (
-              <button className="ml-auto text-x-gray hover:text-x-blue hover:bg-x-blue/10 rounded-full p-1.5 -mr-1.5 transition-colors">
+            {!isQuote && onEdit && (
+              <button 
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onEdit(post);
+                }}
+                className="ml-auto text-x-gray hover:text-x-blue hover:bg-x-blue/10 rounded-full p-1.5 -mr-1.5 transition-colors"
+                title="Edit post"
+              >
                 <MoreHorizontal className="w-[18px] h-[18px]" />
               </button>
             )}
@@ -237,67 +248,67 @@ const Post = ({ post, isQuote = false }) => {
 
           {/* Account Label (New Line) */}
           {accountLabel && accountLabel !== 'none' && (
-            <div className="mb-0.5 -mt-0.5">
+            <div className="-mt-0.5">
               <AccountLabel label={accountLabel} />
             </div>
           )}
 
           {/* Post text */}
           {content && (
-            <p className={`text-x-white mt-0.5 whitespace-pre-wrap break-words ${isQuote ? 'text-[13px]' : 'text-[15px]'}`}>
+            <p className={`text-x-white whitespace-pre-wrap break-words ${isQuote ? 'text-[13px]' : 'text-[15px]'}`}>
               {content}
             </p>
           )}
 
           {/* Image */}
           {image && (
-            <div className="mt-3 rounded-2xl overflow-hidden border border-x-border">
+            <div className="mt-2.5 rounded-2xl overflow-hidden border border-x-border">
               <img src={image} alt="" className="w-full h-auto max-h-[510px] object-cover" />
             </div>
           )}
 
           {/* Quote Post */}
           {quotePost && !isQuote && (
-            <div className="mt-3 border border-x-border rounded-2xl overflow-hidden hover:bg-white/[0.03] transition-colors">
+            <div className="mt-2.5 border border-x-border rounded-2xl overflow-hidden hover:bg-white/[0.03] transition-colors">
               <Post post={quotePost} isQuote={true} />
             </div>
           )}
 
           {/* Actions */}
           {!isQuote && (
-            <div className="flex items-center justify-between mt-3 max-w-[425px] -ml-2">
-              <button className="flex items-center gap-1 text-x-gray hover:text-x-blue group/action">
-                <div className="p-2 rounded-full group-hover/action:bg-x-blue/10 transition-colors">
+            <div className="flex items-center justify-between mt-2 max-w-[425px] -ml-2">
+              <button className="flex items-center gap-0.5 text-x-gray hover:text-x-blue group/action">
+                <div className="p-1.5 rounded-full group-hover/action:bg-x-blue/10 transition-colors">
                   <MessageCircle className="w-[18px] h-[18px]" />
                 </div>
                 <span className="text-[13px] group-hover/action:text-x-blue">{replies}</span>
               </button>
-              <button className="flex items-center gap-1 text-x-gray hover:text-green-500 group/action">
-                <div className="p-2 rounded-full group-hover/action:bg-green-500/10 transition-colors">
+              <button className="flex items-center gap-0.5 text-x-gray hover:text-green-500 group/action">
+                <div className="p-1.5 rounded-full group-hover/action:bg-green-500/10 transition-colors">
                   <Repeat2 className="w-[18px] h-[18px]" />
                 </div>
                 <span className="text-[13px] group-hover/action:text-green-500">{reposts}</span>
               </button>
-              <button className="flex items-center gap-1 text-x-gray hover:text-pink-600 group/action">
-                <div className="p-2 rounded-full group-hover/action:bg-pink-600/10 transition-colors">
+              <button className="flex items-center gap-0.5 text-x-gray hover:text-pink-600 group/action">
+                <div className="p-1.5 rounded-full group-hover/action:bg-pink-600/10 transition-colors">
                   <Heart className="w-[18px] h-[18px]" />
                 </div>
                 <span className="text-[13px] group-hover/action:text-pink-600">{likes}</span>
               </button>
-              <button className="flex items-center gap-1 text-x-gray hover:text-x-blue group/action">
-                <div className="p-2 rounded-full group-hover/action:bg-x-blue/10 transition-colors">
+              <button className="flex items-center gap-0.5 text-x-gray hover:text-x-blue group/action">
+                <div className="p-1.5 rounded-full group-hover/action:bg-x-blue/10 transition-colors">
                   <BarChart2 className="w-[18px] h-[18px]" />
                 </div>
                 <span className="text-[13px] group-hover/action:text-x-blue">{views}</span>
               </button>
               <div className="flex items-center gap-0">
                 <button className="text-x-gray hover:text-x-blue group/action">
-                  <div className="p-2 rounded-full group-hover/action:bg-x-blue/10 transition-colors">
+                  <div className="p-1.5 rounded-full group-hover/action:bg-x-blue/10 transition-colors">
                     <Bookmark className="w-[18px] h-[18px]" />
                   </div>
                 </button>
                 <button className="text-x-gray hover:text-x-blue group/action">
-                  <div className="p-2 rounded-full group-hover/action:bg-x-blue/10 transition-colors">
+                  <div className="p-1.5 rounded-full group-hover/action:bg-x-blue/10 transition-colors">
                     <Share className="w-[18px] h-[18px]" />
                   </div>
                 </button>
@@ -696,6 +707,480 @@ const CreatePostModal = ({ onClose, onSubmit, existingPosts }) => {
    5. UTILITIES & EXPORT
    ========================================== */
 
+// Edit Post Modal
+const EditPostModal = ({ post, onClose, onSave }) => {
+  const [displayName, setDisplayName] = useState(post.displayName || '');
+  const [username, setUsername] = useState(post.username || '');
+  const [verified, setVerified] = useState(post.verified || 'none');
+  const [accountLabel, setAccountLabel] = useState(post.accountLabel || 'none');
+  const [content, setContent] = useState(post.content || '');
+  const [image, setImage] = useState(post.image || '');
+  const [avatar, setAvatar] = useState(post.avatar || '');
+  const [timestamp, setTimestamp] = useState(post.timestamp || '1h');
+  const [replies, setReplies] = useState(post.replies || '0');
+  const [reposts, setReposts] = useState(post.reposts || '0');
+  const [likes, setLikes] = useState(post.likes || '0');
+  const [views, setViews] = useState(post.views || '0');
+
+  // Quote post state
+  const [hasQuotePost, setHasQuotePost] = useState(!!post.quotePost);
+  const [quoteDisplayName, setQuoteDisplayName] = useState(post.quotePost?.displayName || '');
+  const [quoteUsername, setQuoteUsername] = useState(post.quotePost?.username || '');
+  const [quoteVerified, setQuoteVerified] = useState(post.quotePost?.verified || 'none');
+  const [quoteAccountLabel, setQuoteAccountLabel] = useState(post.quotePost?.accountLabel || 'none');
+  const [quoteContent, setQuoteContent] = useState(post.quotePost?.content || '');
+  const [quoteImage, setQuoteImage] = useState(post.quotePost?.image || '');
+  const [quoteAvatar, setQuoteAvatar] = useState(post.quotePost?.avatar || '');
+  const [quoteTimestamp, setQuoteTimestamp] = useState(post.quotePost?.timestamp || '2h');
+
+  // File inputs refs
+  const imageInputRef = React.useRef(null);
+  const avatarInputRef = React.useRef(null);
+  const quoteImageInputRef = React.useRef(null);
+  const quoteAvatarInputRef = React.useRef(null);
+
+  const handleImageUpload = (e, setter) => {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setter(reader.result);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    // Build quote post if enabled
+    let quotePost = null;
+    if (hasQuotePost && quoteDisplayName && quoteUsername) {
+      quotePost = {
+        displayName: quoteDisplayName,
+        username: quoteUsername,
+        verified: quoteVerified,
+        accountLabel: quoteAccountLabel,
+        content: quoteContent,
+        image: quoteImage || null,
+        avatar: quoteAvatar || null,
+        timestamp: quoteTimestamp,
+      };
+    }
+
+    const updatedPost = {
+      ...post,
+      displayName: displayName || 'User',
+      username: username || 'user',
+      verified,
+      accountLabel,
+      content,
+      image: image || null,
+      avatar: avatar || null,
+      timestamp: timestamp || '1h',
+      replies: replies || '0',
+      reposts: reposts || '0',
+      likes: likes || '0',
+      views: views || '0',
+      quotePost,
+    };
+
+    onSave(updatedPost);
+    onClose();
+  };
+
+  return (
+    <div className="fixed inset-0 bg-blue-400/20 z-50 flex items-start justify-center pt-12 overflow-y-auto pb-12 backdrop-blur-sm">
+      <div className="bg-black border border-x-border rounded-2xl w-full max-w-xl mx-4 shadow-2xl relative">
+        {/* Header */}
+        <div className="flex items-center justify-between p-3 border-b border-x-border sticky top-0 bg-black/80 backdrop-blur-md z-10 rounded-t-2xl">
+          <button onClick={onClose} className="text-x-white hover:bg-white/10 rounded-full p-2 transition-colors">
+            <X className="w-5 h-5" />
+          </button>
+          <h2 className="font-bold text-lg">Edit Post</h2>
+          <div className="w-9" />
+        </div>
+
+        {/* Form */}
+        <form onSubmit={handleSubmit} className="p-4 space-y-4 max-h-[80vh] overflow-y-auto custom-scrollbar">
+          <div className="flex gap-3">
+            {/* Avatar Preview/Upload */}
+            <div className="flex-shrink-0">
+              <div
+                onClick={() => avatarInputRef.current?.click()}
+                className="w-10 h-10 rounded-full bg-x-border flex items-center justify-center overflow-hidden cursor-pointer hover:opacity-80 transition-opacity relative group"
+              >
+                {avatar ? (
+                  <img src={avatar} alt="" className="w-full h-full object-cover" />
+                ) : (
+                  <User className="w-5 h-5 text-x-gray" />
+                )}
+                <div className="absolute inset-0 bg-black/30 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                  <Plus className="w-4 h-4 text-white" />
+                </div>
+              </div>
+              <input
+                type="file"
+                ref={avatarInputRef}
+                onChange={(e) => handleImageUpload(e, setAvatar)}
+                accept="image/*"
+                className="hidden"
+              />
+            </div>
+
+            <div className="flex-1 space-y-4">
+              {/* User Info Inputs */}
+              <div className="grid grid-cols-2 gap-3">
+                <input
+                  type="text"
+                  value={displayName}
+                  onChange={(e) => setDisplayName(e.target.value)}
+                  placeholder="Display Name"
+                  className="bg-transparent border border-x-border rounded px-2 py-1 text-x-white focus:border-x-blue focus:outline-none text-sm"
+                />
+                <input
+                  type="text"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  placeholder="Username"
+                  className="bg-transparent border border-x-border rounded px-2 py-1 text-x-white focus:border-x-blue focus:outline-none text-sm"
+                />
+              </div>
+
+              {/* Avatar URL Input */}
+              <div className="space-y-1">
+                <label className="text-xs text-x-gray">Avatar URL (or click avatar to upload)</label>
+                <input
+                  type="url"
+                  value={avatar || ''}
+                  onChange={(e) => setAvatar(e.target.value)}
+                  placeholder="https://pbs.twimg.com/profile_images/..."
+                  className="w-full bg-transparent border border-x-border rounded px-2 py-1.5 text-x-white focus:border-x-blue focus:outline-none text-sm"
+                />
+              </div>
+
+              {/* Badges & Labels */}
+              <div className="flex gap-3">
+                <div className="flex-1 space-y-1">
+                  <label className="text-xs text-x-gray">Verification Badge</label>
+                  <select
+                    value={verified}
+                    onChange={(e) => setVerified(e.target.value)}
+                    className="w-full bg-black border border-x-border rounded px-2 py-1.5 text-x-white focus:border-x-blue focus:outline-none text-sm"
+                  >
+                    <option value="none">No Badge</option>
+                    <option value="blue">Blue ✓</option>
+                    <option value="gold">Gold ✓ (Org)</option>
+                    <option value="gray">Gray ✓ (Gov)</option>
+                  </select>
+                </div>
+                <div className="flex-1 space-y-1">
+                  <label className="text-xs text-x-gray">Account Label</label>
+                  <select
+                    value={accountLabel}
+                    onChange={(e) => setAccountLabel(e.target.value)}
+                    className="w-full bg-black border border-x-border rounded px-2 py-1.5 text-x-white focus:border-x-blue focus:outline-none text-sm"
+                  >
+                    <option value="none">No Label</option>
+                    <option value="parody">Parody</option>
+                    <option value="fan">Fan</option>
+                    <option value="commentary">Commentary</option>
+                    <option value="automated">Automated</option>
+                    <option value="business">Business</option>
+                    <option value="government">Government</option>
+                    <option value="state-affiliated">State-affiliated</option>
+                    <option value="official">Official</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Content */}
+              <div className="space-y-1">
+                <label className="text-xs text-x-gray">Tweet Content</label>
+                <textarea
+                  value={content}
+                  onChange={(e) => setContent(e.target.value)}
+                  placeholder="What is happening?!"
+                  rows={4}
+                  className="w-full bg-transparent border border-x-border rounded p-2 text-[15px] text-x-white focus:border-x-blue focus:outline-none resize-none"
+                />
+              </div>
+
+              {/* Image */}
+              <div className="space-y-2">
+                <label className="text-xs text-x-gray">Post Image</label>
+                {image && (
+                  <div className="relative group rounded-2xl overflow-hidden border border-x-border">
+                    <img src={image} alt="" className="w-full h-auto max-h-[200px] object-cover" />
+                    <button
+                      type="button"
+                      onClick={() => setImage('')}
+                      className="absolute top-2 right-2 bg-black/50 hover:bg-black/70 text-white p-1.5 rounded-full backdrop-blur-sm transition-colors"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                )}
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => imageInputRef.current?.click()}
+                    className="flex items-center gap-1 px-3 py-1.5 text-x-blue border border-x-border rounded-full hover:bg-x-blue/10 transition-colors text-sm"
+                  >
+                    <ImageIcon className="w-4 h-4" />
+                    {image ? 'Change Image' : 'Add Image'}
+                  </button>
+                  <input
+                    type="file"
+                    ref={imageInputRef}
+                    onChange={(e) => handleImageUpload(e, setImage)}
+                    accept="image/*"
+                    className="hidden"
+                  />
+                  <input
+                    type="url"
+                    value={image || ''}
+                    onChange={(e) => setImage(e.target.value)}
+                    placeholder="Or paste image URL..."
+                    className="flex-1 bg-transparent border border-x-border rounded-full px-3 py-1.5 text-x-white focus:border-x-blue focus:outline-none text-sm"
+                  />
+                </div>
+              </div>
+
+              {/* Quote Post Section */}
+              <div className="space-y-2 pt-2 border-t border-x-border">
+                <div className="flex items-center justify-between">
+                  <label className="flex items-center gap-2 cursor-pointer group">
+                    <input
+                      type="checkbox"
+                      checked={hasQuotePost}
+                      onChange={(e) => setHasQuotePost(e.target.checked)}
+                      className="w-4 h-4 rounded border-x-border bg-transparent checked:bg-x-blue"
+                    />
+                    <span className="text-xs text-x-gray font-medium group-hover:text-x-white transition-colors">Include Quote Post</span>
+                  </label>
+                </div>
+
+                {hasQuotePost && (
+                  <div className="border border-x-border rounded-xl p-3 space-y-3 bg-white/[0.02]">
+                    <span className="text-sm font-bold text-x-blue">Quote Post Details</span>
+                    
+                    {/* Quote Avatar and Name */}
+                    <div className="flex gap-2 items-start">
+                      <div
+                        onClick={() => quoteAvatarInputRef.current?.click()}
+                        className="w-8 h-8 rounded-full bg-x-border flex-shrink-0 flex items-center justify-center cursor-pointer hover:opacity-80 relative group overflow-hidden"
+                      >
+                        {quoteAvatar ? (
+                          <img src={quoteAvatar} className="w-full h-full rounded-full object-cover" />
+                        ) : (
+                          <User className="w-4 h-4 text-x-gray" />
+                        )}
+                        <div className="absolute inset-0 bg-black/30 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                          <Plus className="w-3 h-3 text-white" />
+                        </div>
+                      </div>
+                      <input 
+                        type="file" 
+                        ref={quoteAvatarInputRef} 
+                        onChange={(e) => handleImageUpload(e, setQuoteAvatar)} 
+                        accept="image/*" 
+                        className="hidden" 
+                      />
+                      <div className="grid grid-cols-2 gap-2 flex-1">
+                        <input 
+                          type="text" 
+                          value={quoteDisplayName} 
+                          onChange={(e) => setQuoteDisplayName(e.target.value)} 
+                          placeholder="Display Name" 
+                          className="bg-transparent border border-x-border rounded px-2 py-1 text-xs text-x-white focus:border-x-blue focus:outline-none" 
+                        />
+                        <input 
+                          type="text" 
+                          value={quoteUsername} 
+                          onChange={(e) => setQuoteUsername(e.target.value)} 
+                          placeholder="Username" 
+                          className="bg-transparent border border-x-border rounded px-2 py-1 text-xs text-x-white focus:border-x-blue focus:outline-none" 
+                        />
+                      </div>
+                    </div>
+
+                    {/* Quote Avatar URL */}
+                    <input
+                      type="url"
+                      value={quoteAvatar || ''}
+                      onChange={(e) => setQuoteAvatar(e.target.value)}
+                      placeholder="Avatar URL (or click avatar to upload)"
+                      className="w-full bg-transparent border border-x-border rounded px-2 py-1 text-xs text-x-white focus:border-x-blue focus:outline-none"
+                    />
+
+                    {/* Quote Badges */}
+                    <div className="grid grid-cols-2 gap-2">
+                      <select
+                        value={quoteVerified}
+                        onChange={(e) => setQuoteVerified(e.target.value)}
+                        className="bg-black border border-x-border rounded px-2 py-1 text-xs text-x-white focus:border-x-blue focus:outline-none"
+                      >
+                        <option value="none">No Badge</option>
+                        <option value="blue">Blue ✓</option>
+                        <option value="gold">Gold ✓ (Org)</option>
+                        <option value="gray">Gray ✓ (Gov)</option>
+                      </select>
+                      <select
+                        value={quoteAccountLabel}
+                        onChange={(e) => setQuoteAccountLabel(e.target.value)}
+                        className="bg-black border border-x-border rounded px-2 py-1 text-xs text-x-white focus:border-x-blue focus:outline-none"
+                      >
+                        <option value="none">No Label</option>
+                        <option value="parody">Parody</option>
+                        <option value="fan">Fan</option>
+                        <option value="commentary">Commentary</option>
+                        <option value="automated">Automated</option>
+                        <option value="business">Business</option>
+                        <option value="government">Government</option>
+                        <option value="state-affiliated">State-affiliated</option>
+                        <option value="official">Official</option>
+                      </select>
+                    </div>
+
+                    {/* Quote Timestamp */}
+                    <div className="space-y-1">
+                      <label className="text-[10px] text-x-gray uppercase font-bold">Timestamp</label>
+                      <input 
+                        type="text" 
+                        value={quoteTimestamp} 
+                        onChange={(e) => setQuoteTimestamp(e.target.value)} 
+                        placeholder="2h"
+                        className="w-full bg-transparent border border-x-border rounded px-2 py-1 text-xs text-x-white focus:border-x-blue focus:outline-none" 
+                      />
+                    </div>
+
+                    {/* Quote Content */}
+                    <textarea 
+                      value={quoteContent} 
+                      onChange={(e) => setQuoteContent(e.target.value)} 
+                      placeholder="Quote content..." 
+                      rows={2} 
+                      className="w-full bg-transparent border border-x-border rounded p-2 text-sm text-x-white resize-none focus:border-x-blue focus:outline-none" 
+                    />
+
+                    {/* Quote Image */}
+                    {quoteImage && (
+                      <div className="relative group rounded-xl overflow-hidden border border-x-border">
+                        <img src={quoteImage} className="w-full h-32 object-cover" />
+                        <button 
+                          type="button" 
+                          onClick={() => setQuoteImage('')} 
+                          className="absolute top-2 right-2 bg-black/50 hover:bg-black/70 text-white p-1 rounded-full backdrop-blur-sm transition-colors"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </div>
+                    )}
+                    <div className="flex gap-2">
+                      <button 
+                        type="button" 
+                        onClick={() => quoteImageInputRef.current?.click()} 
+                        className="flex items-center gap-1 px-2 py-1 text-x-blue border border-x-border rounded-full hover:bg-x-blue/10 transition-colors text-xs"
+                      >
+                        <ImageIcon className="w-3 h-3" />
+                        {quoteImage ? 'Change' : 'Add Image'}
+                      </button>
+                      <input 
+                        type="file" 
+                        ref={quoteImageInputRef} 
+                        onChange={(e) => handleImageUpload(e, setQuoteImage)} 
+                        accept="image/*" 
+                        className="hidden" 
+                      />
+                      <input
+                        type="url"
+                        value={quoteImage || ''}
+                        onChange={(e) => setQuoteImage(e.target.value)}
+                        placeholder="Or paste image URL..."
+                        className="flex-1 bg-transparent border border-x-border rounded-full px-2 py-1 text-xs text-x-white focus:border-x-blue focus:outline-none"
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Metrics Inputs */}
+              <div className="space-y-2 pt-2 border-t border-x-border">
+                <label className="text-xs text-x-gray font-medium">Engagement Metrics</label>
+                <div className="grid grid-cols-5 gap-2">
+                  <div className="space-y-1">
+                    <label className="text-[10px] text-x-gray uppercase font-bold">Time</label>
+                    <input 
+                      type="text" 
+                      value={timestamp} 
+                      onChange={(e) => setTimestamp(e.target.value)} 
+                      className="w-full bg-transparent border border-x-border rounded px-2 py-1.5 text-sm text-x-white focus:border-x-blue outline-none" 
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-[10px] text-x-gray uppercase font-bold">Replies</label>
+                    <input 
+                      type="text" 
+                      value={replies} 
+                      onChange={(e) => setReplies(e.target.value)} 
+                      className="w-full bg-transparent border border-x-border rounded px-2 py-1.5 text-sm text-x-white focus:border-x-blue outline-none" 
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-[10px] text-x-gray uppercase font-bold">Reposts</label>
+                    <input 
+                      type="text" 
+                      value={reposts} 
+                      onChange={(e) => setReposts(e.target.value)} 
+                      className="w-full bg-transparent border border-x-border rounded px-2 py-1.5 text-sm text-x-white focus:border-x-blue outline-none" 
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-[10px] text-x-gray uppercase font-bold">Likes</label>
+                    <input 
+                      type="text" 
+                      value={likes} 
+                      onChange={(e) => setLikes(e.target.value)} 
+                      className="w-full bg-transparent border border-x-border rounded px-2 py-1.5 text-sm text-x-white focus:border-x-blue outline-none" 
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-[10px] text-x-gray uppercase font-bold">Views</label>
+                    <input 
+                      type="text" 
+                      value={views} 
+                      onChange={(e) => setViews(e.target.value)} 
+                      className="w-full bg-transparent border border-x-border rounded px-2 py-1.5 text-sm text-x-white focus:border-x-blue outline-none" 
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Save Button */}
+              <div className="flex justify-end gap-3 pt-2 border-t border-x-border">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="px-4 py-2 text-x-white hover:bg-white/10 rounded-full transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="bg-x-blue text-white font-bold px-5 py-2 rounded-full hover:bg-x-blue/90 transition-colors"
+                >
+                  Save Changes
+                </button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
+
 // Generate static HTML export
 const exportAsHTML = (posts) => {
   const generateVerificationBadge = (type) => {
@@ -1091,6 +1576,527 @@ const importFromJSON = (file, setPosts) => {
   reader.readAsText(file);
 };
 
+// Extract tweet ID from various Twitter/X URL formats
+const extractTweetId = (url) => {
+  // Match patterns like:
+  // https://twitter.com/user/status/1234567890
+  // https://x.com/user/status/1234567890
+  // https://twitter.com/user/status/1234567890?s=20
+  // https://x.com/i/web/status/1234567890
+  const patterns = [
+    /(?:twitter\.com|x\.com)\/(?:#!\/)?\w+\/status(?:es)?\/(\d+)/i,
+    /(?:twitter\.com|x\.com)\/i\/web\/status\/(\d+)/i,
+  ];
+  
+  for (const pattern of patterns) {
+    const match = url.match(pattern);
+    if (match && match[1]) {
+      return match[1];
+    }
+  }
+  return null;
+};
+
+// Format large numbers like Twitter does (e.g., 1234 -> 1.2K)
+const formatNumber = (num) => {
+  if (!num || num === 0) return '0';
+  if (num >= 1000000) {
+    return (num / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
+  }
+  if (num >= 1000) {
+    return (num / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
+  }
+  return num.toString();
+};
+
+// Parse relative time from date
+const getRelativeTime = (dateString) => {
+  const date = new Date(dateString);
+  const now = new Date();
+  const diffMs = now - date;
+  const diffSecs = Math.floor(diffMs / 1000);
+  const diffMins = Math.floor(diffSecs / 60);
+  const diffHours = Math.floor(diffMins / 60);
+  const diffDays = Math.floor(diffHours / 24);
+  
+  if (diffSecs < 60) return `${diffSecs}s`;
+  if (diffMins < 60) return `${diffMins}m`;
+  if (diffHours < 24) return `${diffHours}h`;
+  if (diffDays < 7) return `${diffDays}d`;
+  
+  // Format as date for older tweets
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+};
+
+// Estimate engagement metrics when not available
+// Based on typical Twitter/X engagement ratios
+const estimateEngagement = (likes, replies, hasReposts, hasViews) => {
+  // If we have actual values, use them
+  let reposts = hasReposts;
+  let views = hasViews;
+
+  // Parse likes to number for calculations
+  const likesNum = typeof likes === 'string' ? 
+    (likes.includes('K') ? parseFloat(likes) * 1000 : 
+     likes.includes('M') ? parseFloat(likes) * 1000000 : 
+     parseInt(likes) || 0) : (likes || 0);
+
+  const repliesNum = typeof replies === 'string' ? 
+    (replies.includes('K') ? parseFloat(replies) * 1000 : 
+     replies.includes('M') ? parseFloat(replies) * 1000000 : 
+     parseInt(replies) || 0) : (replies || 0);
+
+  // Estimate reposts if zero (typically 15-35% of likes with some variance)
+  if (!reposts || reposts === 0) {
+    const repostRatio = 0.15 + (Math.random() * 0.20); // 15-35% of likes
+    reposts = Math.round(likesNum * repostRatio);
+    // Add some minimum based on replies if likes are also low
+    if (reposts < 5 && repliesNum > 10) {
+      reposts = Math.round(repliesNum * (0.3 + Math.random() * 0.2));
+    }
+  }
+
+  // Estimate views if zero (typically 50-150x likes, engagement rate 0.7-2%)
+  if (!views || views === 0) {
+    // Base multiplier varies by apparent popularity
+    let viewMultiplier;
+    if (likesNum > 100000) {
+      // Viral tweets have lower engagement rates (more passive views)
+      viewMultiplier = 80 + (Math.random() * 70); // 80-150x
+    } else if (likesNum > 10000) {
+      // Popular tweets
+      viewMultiplier = 60 + (Math.random() * 50); // 60-110x
+    } else if (likesNum > 1000) {
+      // Moderately popular
+      viewMultiplier = 40 + (Math.random() * 40); // 40-80x
+    } else if (likesNum > 100) {
+      // Average tweets
+      viewMultiplier = 30 + (Math.random() * 30); // 30-60x
+    } else {
+      // Low engagement tweets have higher view-to-like ratio
+      viewMultiplier = 20 + (Math.random() * 30); // 20-50x
+    }
+    
+    views = Math.round(likesNum * viewMultiplier);
+    
+    // Minimum views based on combined engagement
+    const minViews = (likesNum + repliesNum + reposts) * 10;
+    if (views < minViews) {
+      views = minViews + Math.round(Math.random() * minViews * 0.5);
+    }
+    
+    // Absolute minimum of 100 views if there's any engagement
+    if (views < 100 && (likesNum > 0 || repliesNum > 0)) {
+      views = 100 + Math.round(Math.random() * 400);
+    }
+  }
+
+  return { reposts, views };
+};
+
+// Import Tweet Modal Component
+const ImportTweetModal = ({ onClose, onImport }) => {
+  const [tweetUrl, setTweetUrl] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [previewData, setPreviewData] = useState(null);
+
+  // Generate token for Twitter Syndication API
+  const getToken = (id) => {
+    return ((Number(id) / 1e15) * Math.PI)
+      .toString(36)
+      .replace(/(0+|\.)/g, '');
+  };
+
+  // Fetch tweet data using Twitter Syndication API
+  const fetchTweetData = async (url) => {
+    setLoading(true);
+    setError('');
+    setPreviewData(null);
+
+    const tweetId = extractTweetId(url);
+    if (!tweetId) {
+      setError('Invalid tweet URL. Please enter a valid Twitter/X post link.');
+      setLoading(false);
+      return;
+    }
+
+    try {
+      // Try using the react-tweet Vercel public API first (CORS-friendly)
+      const vercelApiUrl = `https://react-tweet.vercel.app/api/tweet/${tweetId}`;
+      let tweetData = null;
+
+      try {
+        const response = await fetch(vercelApiUrl);
+        if (response.ok) {
+          const json = await response.json();
+          if (json.data) {
+            tweetData = json.data;
+          }
+        }
+      } catch (vercelErr) {
+        console.log('Vercel API failed, trying syndication API directly...');
+      }
+
+      // Fallback to direct syndication API if Vercel fails
+      if (!tweetData) {
+        const syndicationUrl = new URL('https://cdn.syndication.twimg.com/tweet-result');
+        syndicationUrl.searchParams.set('id', tweetId);
+        syndicationUrl.searchParams.set('lang', 'en');
+        syndicationUrl.searchParams.set('features', [
+          'tfw_timeline_list:',
+          'tfw_follower_count_sunset:true',
+          'tfw_tweet_edit_backend:on',
+          'tfw_refsrc_session:on',
+          'tfw_fosnr_soft_interventions_enabled:on',
+          'tfw_show_birdwatch_pivots_enabled:on',
+          'tfw_show_business_verified_badge:on',
+          'tfw_duplicate_scribes_to_settings:on',
+          'tfw_use_profile_image_shape_enabled:on',
+          'tfw_show_blue_verified_badge:on',
+          'tfw_legacy_timeline_sunset:true',
+          'tfw_show_gov_verified_badge:on',
+          'tfw_show_business_affiliate_badge:on',
+          'tfw_tweet_edit_frontend:on'
+        ].join(';'));
+        syndicationUrl.searchParams.set('token', getToken(tweetId));
+
+        const response = await fetch(syndicationUrl.toString());
+        if (!response.ok) {
+          throw new Error('Tweet not found or is private');
+        }
+        tweetData = await response.json();
+      }
+
+      if (!tweetData) {
+        throw new Error('Could not fetch tweet data');
+      }
+
+      // Extract user info
+      const user = tweetData.user || tweetData.core?.user_results?.result?.legacy || {};
+      const displayName = user.name || 'Unknown User';
+      const username = user.screen_name || 'unknown';
+      const profileImage = user.profile_image_url_https?.replace('_normal', '_400x400') || null;
+
+      // Extract tweet content
+      const tweetText = tweetData.text || '';
+      
+      // Extract media (first image if available)
+      let mediaUrl = null;
+      if (tweetData.mediaDetails && tweetData.mediaDetails.length > 0) {
+        const firstMedia = tweetData.mediaDetails[0];
+        if (firstMedia.type === 'photo') {
+          mediaUrl = firstMedia.media_url_https;
+        }
+      } else if (tweetData.photos && tweetData.photos.length > 0) {
+        mediaUrl = tweetData.photos[0].url;
+      }
+
+      // Extract engagement metrics
+      const likes = tweetData.favorite_count || 0;
+      const replies = tweetData.conversation_count || 0;
+      const rawReposts = tweetData.retweet_count || 0;
+      const rawViews = tweetData.views?.count || tweetData.ext_views?.count || 0;
+
+      // Estimate reposts and views if they're zero
+      const { reposts, views } = estimateEngagement(likes, replies, rawReposts, rawViews);
+
+      // Determine verification status
+      let verified = 'none';
+      if (tweetData.user?.is_blue_verified || tweetData.user?.verified) {
+        verified = 'blue';
+      }
+
+      // Parse timestamp
+      const createdAt = tweetData.created_at ? getRelativeTime(tweetData.created_at) : 'recently';
+
+      const postData = {
+        id: Date.now(),
+        displayName: displayName,
+        username: username,
+        verified: verified,
+        accountLabel: 'none',
+        content: tweetText,
+        image: mediaUrl,
+        avatar: profileImage,
+        timestamp: createdAt,
+        replies: formatNumber(replies),
+        reposts: formatNumber(reposts),
+        likes: formatNumber(likes),
+        views: formatNumber(views),
+        quotePost: null,
+        importedFrom: url,
+        tweetId: tweetId,
+      };
+
+      setPreviewData(postData);
+    } catch (err) {
+      console.error('Error fetching tweet:', err);
+      setError(`Failed to fetch tweet: ${err.message}. The tweet may be private, deleted, or the URL is invalid.`);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handlePreview = () => {
+    if (tweetUrl.trim()) {
+      fetchTweetData(tweetUrl.trim());
+    }
+  };
+
+  const handleImport = () => {
+    if (previewData) {
+      onImport(previewData);
+      onClose();
+    }
+  };
+
+  const handleKeyDown = (e) => {
+    if (e.key === 'Enter' && !loading) {
+      e.preventDefault();
+      handlePreview();
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 bg-blue-400/20 z-50 flex items-start justify-center pt-12 overflow-y-auto pb-12 backdrop-blur-sm">
+      <div className="bg-black border border-x-border rounded-2xl w-full max-w-xl mx-4 shadow-2xl relative">
+        {/* Header */}
+        <div className="flex items-center justify-between p-3 border-b border-x-border sticky top-0 bg-black/80 backdrop-blur-md z-10 rounded-t-2xl">
+          <button onClick={onClose} className="text-x-white hover:bg-white/10 rounded-full p-2 transition-colors">
+            <X className="w-5 h-5" />
+          </button>
+          <h2 className="font-bold text-lg">Import Tweet</h2>
+          <div className="w-9" /> {/* Spacer for centering */}
+        </div>
+
+        {/* Content */}
+        <div className="p-4 space-y-4">
+          {/* URL Input */}
+          <div className="space-y-2">
+            <label className="text-sm text-x-gray">Paste a tweet/post URL from Twitter or X</label>
+            <div className="flex gap-2">
+              <div className="flex-1 relative">
+                <Link2 className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-x-gray" />
+                <input
+                  type="url"
+                  value={tweetUrl}
+                  onChange={(e) => setTweetUrl(e.target.value)}
+                  onKeyDown={handleKeyDown}
+                  placeholder="https://x.com/username/status/123456789..."
+                  className="w-full bg-transparent border border-x-border rounded-lg py-2.5 pl-10 pr-4 text-x-white focus:border-x-blue focus:outline-none text-sm"
+                  disabled={loading}
+                />
+              </div>
+              <button
+                onClick={handlePreview}
+                disabled={!tweetUrl.trim() || loading}
+                className="bg-x-blue text-white font-bold px-4 py-2 rounded-lg hover:bg-x-blue/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+              >
+                {loading ? (
+                  <><Loader2 className="w-4 h-4 animate-spin" /> Fetching...</>
+                ) : (
+                  'Fetch'
+                )}
+              </button>
+            </div>
+          </div>
+
+          {/* Error Message */}
+          {error && (
+            <div className="flex items-start gap-2 p-3 bg-red-500/10 border border-red-500/30 rounded-lg text-red-400 text-sm">
+              <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          {/* Preview */}
+          {previewData && (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-bold text-x-gray">Preview</span>
+                <span className="text-xs text-x-gray">You can edit details after importing</span>
+              </div>
+              
+              <div className="border border-x-border rounded-xl overflow-hidden">
+                <article className="px-4 py-3">
+                  <div className="flex gap-3">
+                    <div className="flex-shrink-0">
+                      <div className="w-10 h-10 rounded-full bg-x-border flex items-center justify-center">
+                        <User className="w-5 h-5 text-x-gray" />
+                      </div>
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-1 flex-wrap">
+                        <span className="font-bold text-[15px] text-x-white">{previewData.displayName}</span>
+                        <span className="text-[15px] text-x-gray">@{previewData.username}</span>
+                        <span className="text-x-gray">·</span>
+                        <span className="text-[15px] text-x-gray">{previewData.timestamp}</span>
+                      </div>
+                      <p className="text-x-white mt-0.5 whitespace-pre-wrap break-words text-[15px]">
+                        {previewData.content}
+                      </p>
+                    </div>
+                  </div>
+                </article>
+              </div>
+
+              {/* Editable fields */}
+              <div className="space-y-3 p-3 border border-x-border rounded-xl bg-white/[0.02]">
+                <p className="text-xs text-x-gray font-medium uppercase">Customize before importing</p>
+                
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1">
+                    <label className="text-xs text-x-gray">Display Name</label>
+                    <input
+                      type="text"
+                      value={previewData.displayName}
+                      onChange={(e) => setPreviewData({ ...previewData, displayName: e.target.value })}
+                      className="w-full bg-transparent border border-x-border rounded px-2 py-1.5 text-x-white focus:border-x-blue focus:outline-none text-sm"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs text-x-gray">Username</label>
+                    <input
+                      type="text"
+                      value={previewData.username}
+                      onChange={(e) => setPreviewData({ ...previewData, username: e.target.value })}
+                      className="w-full bg-transparent border border-x-border rounded px-2 py-1.5 text-x-white focus:border-x-blue focus:outline-none text-sm"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1">
+                    <label className="text-xs text-x-gray">Verification Badge</label>
+                    <select
+                      value={previewData.verified}
+                      onChange={(e) => setPreviewData({ ...previewData, verified: e.target.value })}
+                      className="w-full bg-black border border-x-border rounded px-2 py-1.5 text-x-white focus:border-x-blue focus:outline-none text-sm"
+                    >
+                      <option value="none">No Badge</option>
+                      <option value="blue">Blue</option>
+                      <option value="gold">Gold</option>
+                      <option value="gray">Gray</option>
+                    </select>
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs text-x-gray">Account Label</label>
+                    <select
+                      value={previewData.accountLabel}
+                      onChange={(e) => setPreviewData({ ...previewData, accountLabel: e.target.value })}
+                      className="w-full bg-black border border-x-border rounded px-2 py-1.5 text-x-white focus:border-x-blue focus:outline-none text-sm"
+                    >
+                      <option value="none">No Label</option>
+                      <option value="parody">Parody</option>
+                      <option value="fan">Fan</option>
+                      <option value="commentary">Commentary</option>
+                      <option value="automated">Automated</option>
+                      <option value="business">Business</option>
+                      <option value="government">Government</option>
+                      <option value="state-affiliated">State-affiliated</option>
+                      <option value="official">Official</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-xs text-x-gray">Tweet Content</label>
+                  <textarea
+                    value={previewData.content}
+                    onChange={(e) => setPreviewData({ ...previewData, content: e.target.value })}
+                    rows={3}
+                    className="w-full bg-transparent border border-x-border rounded px-2 py-1.5 text-x-white focus:border-x-blue focus:outline-none text-sm resize-none"
+                  />
+                </div>
+
+                <div className="grid grid-cols-5 gap-2">
+                  <div className="space-y-1">
+                    <label className="text-[10px] text-x-gray uppercase font-bold">Time</label>
+                    <input
+                      type="text"
+                      value={previewData.timestamp}
+                      onChange={(e) => setPreviewData({ ...previewData, timestamp: e.target.value })}
+                      className="w-full bg-transparent border-b border-x-border focus:border-x-blue text-xs py-1 text-x-white outline-none"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-[10px] text-x-gray uppercase font-bold">Replies</label>
+                    <input
+                      type="text"
+                      value={previewData.replies}
+                      onChange={(e) => setPreviewData({ ...previewData, replies: e.target.value })}
+                      className="w-full bg-transparent border-b border-x-border focus:border-x-blue text-xs py-1 text-x-white outline-none"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-[10px] text-x-gray uppercase font-bold">Reposts</label>
+                    <input
+                      type="text"
+                      value={previewData.reposts}
+                      onChange={(e) => setPreviewData({ ...previewData, reposts: e.target.value })}
+                      className="w-full bg-transparent border-b border-x-border focus:border-x-blue text-xs py-1 text-x-white outline-none"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-[10px] text-x-gray uppercase font-bold">Likes</label>
+                    <input
+                      type="text"
+                      value={previewData.likes}
+                      onChange={(e) => setPreviewData({ ...previewData, likes: e.target.value })}
+                      className="w-full bg-transparent border-b border-x-border focus:border-x-blue text-xs py-1 text-x-white outline-none"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-[10px] text-x-gray uppercase font-bold">Views</label>
+                    <input
+                      type="text"
+                      value={previewData.views}
+                      onChange={(e) => setPreviewData({ ...previewData, views: e.target.value })}
+                      className="w-full bg-transparent border-b border-x-border focus:border-x-blue text-xs py-1 text-x-white outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-xs text-x-gray">Avatar URL (optional)</label>
+                  <input
+                    type="url"
+                    value={previewData.avatar || ''}
+                    onChange={(e) => setPreviewData({ ...previewData, avatar: e.target.value || null })}
+                    placeholder="https://pbs.twimg.com/profile_images/..."
+                    className="w-full bg-transparent border border-x-border rounded px-2 py-1.5 text-x-white focus:border-x-blue focus:outline-none text-sm"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Import Button */}
+          {previewData && (
+            <button
+              onClick={handleImport}
+              className="w-full bg-x-blue text-white font-bold py-3 rounded-full hover:bg-x-blue/90 transition-colors"
+            >
+              Import Tweet
+            </button>
+          )}
+
+          {/* Help Text */}
+          <div className="text-xs text-x-gray space-y-1 pt-2 border-t border-x-border">
+            <p className="font-medium">Supported URL formats:</p>
+            <ul className="list-disc list-inside space-y-0.5 text-x-gray/80">
+              <li>https://twitter.com/username/status/123456789</li>
+              <li>https://x.com/username/status/123456789</li>
+            </ul>
+            <p className="mt-2 text-x-gray/60">Note: Some tweet data like engagement metrics and profile images may need to be added manually, as they are not available through the public embed API.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 /* ==========================================
    6. MAIN APPLICATION
    ========================================== */
@@ -1098,6 +2104,8 @@ const importFromJSON = (file, setPosts) => {
 // Main App
 function App() {
   const [showModal, setShowModal] = useState(false);
+  const [showImportModal, setShowImportModal] = useState(false);
+  const [editingPost, setEditingPost] = useState(null);
   const [posts, setPosts] = useState([
     {
       id: 1,
@@ -1211,6 +2219,14 @@ function App() {
     setPosts(posts.filter(post => post.id !== postId));
   };
 
+  const handleUpdatePost = (updatedPost) => {
+    setPosts(posts.map(post => post.id === updatedPost.id ? updatedPost : post));
+  };
+
+  const handleEditPost = (post) => {
+    setEditingPost(post);
+  };
+
   return (
     <div className="min-h-screen bg-x-black text-x-white font-chirp">
       <div className="flex max-w-[1300px] mx-auto">
@@ -1289,6 +2305,16 @@ function App() {
                 className="hidden"
               />
             </label>
+
+            {/* Import Tweet from URL */}
+            <button
+              onClick={() => setShowImportModal(true)}
+              className="bg-transparent border border-x-border text-x-white font-bold py-2.5 px-3 rounded-full hover:bg-white/10 transition-colors w-12 h-12 xl:w-full xl:h-auto flex items-center justify-center gap-2"
+              title="Import tweet from URL"
+            >
+              <Link2 className="w-5 h-5" />
+              <span className="hidden xl:block text-sm">Import Tweet</span>
+            </button>
           </div>
 
           {/* User Profile */}
@@ -1365,7 +2391,7 @@ function App() {
           <div>
             {posts.map((post) => (
               <div key={post.id} className="relative group">
-                <Post post={post} />
+                <Post post={post} onEdit={handleEditPost} />
                 <button
                   onClick={() => handleDeletePost(post.id)}
                   className="absolute top-2 right-14 opacity-0 group-hover:opacity-100 transition-opacity bg-red-500/20 hover:bg-red-500/40 text-red-500 p-2 rounded-full"
@@ -1450,6 +2476,23 @@ function App() {
           onClose={() => setShowModal(false)}
           onSubmit={handleAddPost}
           existingPosts={posts}
+        />
+      )}
+
+      {/* Import Tweet Modal */}
+      {showImportModal && (
+        <ImportTweetModal
+          onClose={() => setShowImportModal(false)}
+          onImport={handleAddPost}
+        />
+      )}
+
+      {/* Edit Post Modal */}
+      {editingPost && (
+        <EditPostModal
+          post={editingPost}
+          onClose={() => setEditingPost(null)}
+          onSave={handleUpdatePost}
         />
       )}
     </div>
